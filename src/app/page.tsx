@@ -1,65 +1,148 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { LinOrb } from "@/components/brand/logo";
+import { ArrowRight, Brain, Network, Users } from "lucide-react";
+
+const pillars = [
+  { icon: Users, k: "One Company", v: "Every employee contributes" },
+  { icon: Network, k: "One Customer", v: "One shared source of truth" },
+  { icon: Brain, k: "One Growth Engine", v: "Smarter every single day" },
+];
+
+export default function Landing() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="relative min-h-screen overflow-hidden bg-base">
+      {/* Ambient background */}
+      <div className="aurora-bg" />
+      <div className="dot-grid absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
+      <div className="grain absolute inset-0" />
+
+      {/* Top bar */}
+      <motion.header
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 flex items-center justify-between px-8 py-6"
+      >
+        <div className="flex items-center gap-2.5">
+          <LinOrb size={24} />
+          <span className="text-[14px] font-semibold tracking-tight text-ink">
+            Lauren <span className="text-gradient-lin">ONE</span>
+          </span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-3">
+          Lauren Intelligence Network
+        </span>
+      </motion.header>
+
+      {/* Hero */}
+      <main className="relative z-10 flex min-h-[calc(100vh-180px)] flex-col items-center justify-center px-6 text-center">
+        {/* Orb */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.7 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          className="relative mb-10"
+        >
+          <div className="absolute inset-0 -z-10 animate-[pulse-soft_4s_ease-in-out_infinite] rounded-full bg-lin/30 blur-3xl" />
+          <motion.div
+            animate={{ y: [0, -10, 0] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+            <LinOrb size={88} />
+          </motion.div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.03] px-3.5 py-1.5 text-[11px] font-medium tracking-tight text-ink-2">
+            <span className="size-1.5 rounded-full bg-lin shadow-[0_0_8px_rgba(124,108,255,0.9)]" />
+            Powered by LIN · Lauren Intelligence Network
+          </span>
+        </motion.div>
+
+        <motion.h1
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-7 text-[64px] font-semibold leading-[0.98] tracking-[-0.04em] sm:text-[88px]"
+        >
+          <span className="text-gradient">Lauren</span>{" "}
+          <span className="text-gradient-lin">ONE</span>
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.46, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-5 max-w-xl text-[19px] font-light leading-relaxed text-ink-2"
+        >
+          The AI Operating System for Lauren Group — the second brain where
+          knowledge is shared, never lost, and compounds every single day.
+        </motion.p>
+
+        {/* Three ones */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-9 flex flex-wrap items-center justify-center gap-3"
+        >
+          {pillars.map((p) => (
+            <div
+              key={p.k}
+              className="group flex items-center gap-2.5 rounded-xl border border-line bg-white/[0.02] px-4 py-2.5 backdrop-blur-sm transition-colors hover:border-line-strong"
+            >
+              <p.icon size={15} className="text-lin-bright" strokeWidth={2} />
+              <span className="text-[13px] font-medium tracking-tight text-ink">{p.k}</span>
+              <span className="hidden text-[12px] text-ink-3 sm:inline">· {p.v}</span>
+            </div>
+          ))}
+        </motion.div>
+
+        {/* Enter */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.76, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-12"
+        >
+          <Link href="/home" className="group relative inline-flex">
+            <span className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-lin to-cyan opacity-50 blur-lg transition-opacity duration-300 group-hover:opacity-90" />
+            <span className="relative inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-lin to-lin-deep px-8 py-4 text-[15px] font-semibold tracking-tight text-white shadow-[0_10px_40px_-10px_rgba(124,108,255,0.7)] transition-transform duration-200 active:scale-[0.98]">
+              Enter Lauren ONE
+              <ArrowRight
+                size={17}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </span>
+          </Link>
+        </motion.div>
       </main>
+
+      {/* Footer strip */}
+      <motion.footer
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1, delay: 1 }}
+        className="relative z-10 mx-auto flex max-w-3xl items-center justify-center gap-8 px-6 pb-10 text-center"
+      >
+        {[
+          ["1,284", "insights shared today"],
+          ["96 hrs", "reclaimed this week"],
+          ["100%", "knowledge retained"],
+        ].map(([v, l]) => (
+          <div key={l} className="flex flex-col">
+            <span className="tnum text-[20px] font-semibold tracking-tight text-gradient">{v}</span>
+            <span className="text-[11px] text-ink-3">{l}</span>
+          </div>
+        ))}
+      </motion.footer>
     </div>
   );
 }
