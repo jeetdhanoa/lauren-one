@@ -31,6 +31,8 @@ import { Card } from "@/components/ui/card";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Sparkline } from "@/components/ui/sparkline";
+import { CountUp } from "@/components/ui/count-up";
+import { Spotlight } from "@/components/ui/spotlight";
 import {
   competitors,
   lossReasons,
@@ -72,10 +74,22 @@ const threatColor: Record<string, string> = {
 };
 
 // ── Tiles ─────────────────────────────────────────────────────────────────
-const tiles = [
+type Tile = {
+  label: string;
+  value: string;
+  sub: string;
+  icon: typeof Swords;
+  accent: string;
+  delta?: "up";
+  count?: number;
+  suffix?: string;
+};
+
+const tiles: Tile[] = [
   {
     label: "Deals contested",
     value: totalContested.toString(),
+    count: totalContested,
     sub: "across 5 active rivals",
     icon: Swords,
     accent: "text-lin-bright",
@@ -83,10 +97,12 @@ const tiles = [
   {
     label: "Our win rate",
     value: `${ourWinRate}%`,
+    count: ourWinRate,
+    suffix: "%",
     sub: `+${winRateDelta} pts vs. ${first.q}`,
     icon: Trophy,
     accent: "text-emerald",
-    delta: "up" as const,
+    delta: "up",
   },
   {
     label: "Biggest threat",
@@ -101,7 +117,7 @@ const tiles = [
     sub: `${latest.wins} wins last quarter`,
     icon: TrendingUp,
     accent: "text-cyan",
-    delta: "up" as const,
+    delta: "up",
   },
 ];
 
@@ -182,19 +198,23 @@ export default function CompetitionPage() {
       />
 
       {/* ── Aggregate tiles ─────────────────────────────────────────── */}
-      <Stagger className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
         {tiles.map((t) => (
           <StaggerItem key={t.label}>
-            <Card hover className="h-full p-5">
-              <div className="mb-4 flex items-center justify-between">
+            <Card hover className="h-full p-4 lg:p-5">
+              <div className="mb-3 flex items-center justify-between lg:mb-4">
                 <span className="text-[11px] font-medium uppercase tracking-[0.13em] text-ink-3">
                   {t.label}
                 </span>
                 <t.icon size={15} className={cn(t.accent, "opacity-80")} strokeWidth={2} />
               </div>
               <div className="flex items-end justify-between gap-2">
-                <span className="text-[26px] font-semibold leading-none tracking-tight text-ink">
-                  {t.value}
+                <span className="text-[22px] font-semibold leading-none tracking-tight text-ink lg:text-[26px]">
+                  {t.count !== undefined ? (
+                    <CountUp value={t.count} suffix={t.suffix} />
+                  ) : (
+                    t.value
+                  )}
                 </span>
                 {t.delta === "up" && (
                   <ArrowUpRight size={16} className="mb-0.5 text-emerald" strokeWidth={2.5} />
@@ -207,9 +227,10 @@ export default function CompetitionPage() {
       </Stagger>
 
       {/* ── Win/Loss trend + Loss reasons ───────────────────────────── */}
-      <div className="mt-9 grid grid-cols-1 gap-5 lg:grid-cols-5">
+      <div className="mt-7 grid grid-cols-1 gap-4 lg:mt-9 lg:grid-cols-5 lg:gap-5">
         <Reveal className="lg:col-span-3">
-          <Card className="h-full p-5">
+          <Spotlight className="h-full rounded-2xl">
+          <Card className="h-full p-4 lg:p-5">
             <SectionLabel
               icon={<TrendingUp size={14} />}
               action={
@@ -224,7 +245,7 @@ export default function CompetitionPage() {
               Contested-deal outcomes by quarter — wins climbing from {firstWinRate}% to{" "}
               {ourWinRate}%.
             </p>
-            <div className="h-[252px] w-full">
+            <div className="h-56 w-full lg:h-[252px]">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={trendData} margin={{ top: 8, right: 6, left: -18, bottom: 0 }}>
                   <defs>
@@ -289,11 +310,12 @@ export default function CompetitionPage() {
               </span>
             </div>
           </Card>
+          </Spotlight>
         </Reveal>
 
         {/* Loss reasons */}
         <Reveal className="lg:col-span-2" delay={0.08}>
-          <Card className="h-full p-5">
+          <Card className="h-full p-4 lg:p-5">
             <SectionLabel icon={<Target size={14} />}>Why We Lose</SectionLabel>
             <p className="-mt-1.5 mb-4 text-[12.5px] text-ink-3">
               Loss drivers across the last four quarters.
@@ -332,7 +354,7 @@ export default function CompetitionPage() {
       </div>
 
       {/* ── Competitor leaderboard ──────────────────────────────────── */}
-      <div className="mt-10">
+      <div className="mt-8 lg:mt-10">
         <SectionLabel
           icon={<Swords size={14} />}
           action={<span className="text-[12px] text-ink-3">Ranked by win rate vs. us</span>}
@@ -370,10 +392,10 @@ export default function CompetitionPage() {
                     open && "ring-1 ring-line-strong"
                   )}
                 >
-                  {/* Row */}
+                  {/* Row — desktop table layout (≥lg, unchanged) */}
                   <button
                     onClick={() => setOpenId(open ? null : c.id)}
-                    className="group grid w-full grid-cols-[36px_1fr_auto] items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-white/[0.015] lg:grid-cols-[36px_1fr_120px_140px_120px_120px_128px]"
+                    className="group hidden w-full grid-cols-[36px_1fr_120px_140px_120px_120px_128px] items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-white/[0.015] lg:grid"
                   >
                     {/* Rank */}
                     <span className="text-[15px] font-semibold tabular-nums text-ink-3">
@@ -401,36 +423,37 @@ export default function CompetitionPage() {
                     </div>
 
                     {/* Threat */}
-                    <div className="hidden lg:block">
+                    <div>
                       <Badge tone={tone} dot>
                         {c.threatLevel}
                       </Badge>
                     </div>
 
                     {/* Win rate */}
-                    <div className="hidden lg:block">
+                    <div>
                       <div className="mb-1 flex items-baseline gap-1">
-                        <span className="text-[16px] font-semibold tabular-nums text-ink">
-                          {c.winRateVsUs}
-                        </span>
+                        <CountUp
+                          value={c.winRateVsUs}
+                          className="text-[16px] font-semibold tabular-nums text-ink"
+                        />
                         <span className="text-[11px] text-ink-3">%</span>
                       </div>
                       <Progress value={c.winRateVsUs} tone={progressTone} height={5} />
                     </div>
 
                     {/* Deals */}
-                    <span className="hidden text-right text-[14px] font-medium tabular-nums text-ink-2 lg:block">
+                    <span className="text-right text-[14px] font-medium tabular-nums text-ink-2">
                       {c.dealsContested}
                     </span>
 
                     {/* Avg discount */}
-                    <span className="hidden text-right text-[14px] font-medium tabular-nums text-ink-2 lg:block">
+                    <span className="text-right text-[14px] font-medium tabular-nums text-ink-2">
                       {c.avgDiscount}%
                     </span>
 
                     {/* Sparkline + chevron */}
                     <div className="flex items-center justify-end gap-2">
-                      <span className="hidden lg:block">
+                      <span>
                         <Sparkline data={c.trend} width={92} height={34} color={color} />
                       </span>
                       <ChevronDown
@@ -440,6 +463,82 @@ export default function CompetitionPage() {
                           open && "rotate-180"
                         )}
                       />
+                    </div>
+                  </button>
+
+                  {/* Row — mobile stacked card layout (<lg) */}
+                  <button
+                    onClick={() => setOpenId(open ? null : c.id)}
+                    className="flex w-full flex-col gap-3 px-4 py-4 text-left transition-colors hover:bg-white/[0.015] lg:hidden"
+                  >
+                    {/* Name + threat + chevron */}
+                    <div className="flex items-center gap-3">
+                      <span className="w-5 shrink-0 text-[14px] font-semibold tabular-nums text-ink-3">
+                        {i + 1}
+                      </span>
+                      <span
+                        className="flex size-10 shrink-0 items-center justify-center rounded-xl border text-[13px] font-bold tracking-tight"
+                        style={{
+                          background: `${color}14`,
+                          borderColor: `${color}33`,
+                          color,
+                        }}
+                      >
+                        {c.logo}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[14.5px] font-semibold tracking-tight text-ink">
+                          {c.name}
+                        </p>
+                        <p className="mt-0.5 text-[12px] text-ink-3">{c.type}</p>
+                      </div>
+                      <Badge tone={tone} dot>
+                        {c.threatLevel}
+                      </Badge>
+                      <ChevronDown
+                        size={18}
+                        className={cn(
+                          "shrink-0 text-ink-3 transition-transform duration-300",
+                          open && "rotate-180"
+                        )}
+                      />
+                    </div>
+
+                    {/* Win-rate bar full width */}
+                    <div>
+                      <div className="mb-1 flex items-baseline justify-between">
+                        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-4">
+                          Win rate vs. us
+                        </span>
+                        <span className="flex items-baseline gap-0.5">
+                          <CountUp
+                            value={c.winRateVsUs}
+                            className="text-[15px] font-semibold tabular-nums text-ink"
+                          />
+                          <span className="text-[11px] text-ink-3">%</span>
+                        </span>
+                      </div>
+                      <Progress value={c.winRateVsUs} tone={progressTone} height={5} />
+                    </div>
+
+                    {/* Compact 2-col stat grid */}
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="rounded-lg border border-line bg-white/[0.015] px-3 py-2">
+                        <p className="text-[10.5px] font-medium uppercase tracking-[0.1em] text-ink-4">
+                          Deals
+                        </p>
+                        <p className="mt-0.5 text-[14px] font-semibold tabular-nums text-ink-2">
+                          {c.dealsContested}
+                        </p>
+                      </div>
+                      <div className="rounded-lg border border-line bg-white/[0.015] px-3 py-2">
+                        <p className="text-[10.5px] font-medium uppercase tracking-[0.1em] text-ink-4">
+                          Avg disc.
+                        </p>
+                        <p className="mt-0.5 text-[14px] font-semibold tabular-nums text-ink-2">
+                          {c.avgDiscount}%
+                        </p>
+                      </div>
                     </div>
                   </button>
 
@@ -453,8 +552,8 @@ export default function CompetitionPage() {
                         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                         className="overflow-hidden"
                       >
-                        <div className="border-t border-line bg-white/[0.012] px-5 py-5">
-                          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1fr_1.3fr]">
+                        <div className="border-t border-line bg-white/[0.012] px-4 py-4 lg:px-5 lg:py-5">
+                          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1fr_1.3fr] lg:gap-6">
                             {/* Strengths */}
                             <div>
                               <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.13em] text-emerald">
@@ -525,9 +624,9 @@ export default function CompetitionPage() {
       </div>
 
       {/* ── Heatmap + Pricing intel ─────────────────────────────────── */}
-      <div className="mt-10 grid grid-cols-1 gap-5 xl:grid-cols-5">
+      <div className="mt-8 grid grid-cols-1 gap-4 lg:mt-10 lg:gap-5 xl:grid-cols-5">
         <Reveal className="xl:col-span-3">
-          <Card className="h-full p-5">
+          <Card className="h-full p-4 lg:p-5">
             <SectionLabel
               icon={<Target size={14} />}
               action={<span className="text-[12px] text-ink-3">Vertical × competitor</span>}
@@ -543,7 +642,7 @@ export default function CompetitionPage() {
 
         {/* Pricing intel */}
         <Reveal className="xl:col-span-2" delay={0.08}>
-          <Card className="h-full p-5">
+          <Card className="h-full p-4 lg:p-5">
             <SectionLabel icon={<Tag size={14} />}>Pricing Intelligence</SectionLabel>
             <p className="-mt-1.5 mb-4 text-[12.5px] text-ink-3">
               Observed discounting behavior by rival.
@@ -571,7 +670,7 @@ export default function CompetitionPage() {
       </div>
 
       {/* ── Recommended plays ───────────────────────────────────────── */}
-      <div className="mt-10">
+      <div className="mt-8 lg:mt-10">
         <SectionLabel
           icon={<Zap size={14} />}
           action={
@@ -584,10 +683,10 @@ export default function CompetitionPage() {
           Recommended Plays
         </SectionLabel>
 
-        <Stagger className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Stagger className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-4">
           {plays.map((p) => (
             <StaggerItem key={p.title}>
-              <Card hover className="flex h-full flex-col p-5">
+              <Card hover className="flex h-full flex-col p-4 lg:p-5">
                 <div className="mb-4 flex items-center justify-between">
                   <span className="flex size-9 items-center justify-center rounded-xl border border-line bg-white/[0.03]">
                     <p.icon size={16} className="text-ink-2" strokeWidth={2} />

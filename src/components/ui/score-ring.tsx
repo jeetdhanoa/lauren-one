@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { CountUp } from "./count-up";
 
 export function ScoreRing({
   value,
@@ -65,7 +66,7 @@ export function ScoreRing({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="tnum text-[28px] font-semibold leading-none tracking-tight text-ink">
-          {label ?? value}
+          {label !== undefined ? label : <CountUp value={value} duration={1.4} />}
         </span>
         {sublabel && (
           <span className="mt-1 text-[10px] uppercase tracking-[0.14em] text-ink-3">

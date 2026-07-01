@@ -15,6 +15,7 @@ import { customers, healthMeta, type Customer } from "@/lib/data/customers";
 import { Badge } from "@/components/ui/badge";
 import { Sparkline } from "@/components/ui/sparkline";
 import { ScoreRing } from "@/components/ui/score-ring";
+import { CountUp } from "@/components/ui/count-up";
 import { PageHeader, SectionLabel } from "@/components/shared/page-header";
 import { Reveal, Stagger, StaggerItem } from "@/components/shared/reveal";
 import { inr, cn } from "@/lib/utils";
@@ -72,12 +73,13 @@ export default function CustomersPage() {
       />
 
       {/* Aggregate stat tiles */}
-      <Stagger className="mb-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <Stagger className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           {
             icon: Building2,
             label: "Total Accounts",
             value: String(customers.length),
+            count: customers.length,
             sub: "Active relationships",
             tone: "lin" as const,
           },
@@ -92,6 +94,7 @@ export default function CustomersPage() {
             icon: AlertTriangle,
             label: "Need Attention",
             value: String(stats.attention),
+            count: stats.attention,
             sub: "Watch / at-risk accounts",
             tone: "amber" as const,
           },
@@ -99,6 +102,7 @@ export default function CustomersPage() {
             icon: Activity,
             label: "Avg. Health",
             value: String(stats.avgHealth),
+            count: stats.avgHealth,
             sub: "Portfolio relationship score",
             tone: "cyan" as const,
           },
@@ -129,7 +133,7 @@ export default function CustomersPage() {
                 />
               </div>
               <div className="relative mt-3 tnum text-[28px] font-semibold tracking-tight text-ink">
-                {t.value}
+                {t.count !== undefined ? <CountUp value={t.count} /> : t.value}
               </div>
               <p className="relative mt-1 text-[12px] text-ink-3">{t.sub}</p>
             </div>
@@ -139,9 +143,9 @@ export default function CustomersPage() {
 
       {/* Filter chips */}
       <Reveal className="mb-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SectionLabel>Accounts</SectionLabel>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="-mx-1 flex items-center gap-1.5 overflow-x-auto px-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
             {FILTERS.map((f) => {
               const active = filter === f.key;
               return (
@@ -149,7 +153,7 @@ export default function CustomersPage() {
                   key={f.key}
                   onClick={() => setFilter(f.key)}
                   className={cn(
-                    "relative rounded-full border px-3.5 py-1.5 text-[12px] font-medium tracking-tight transition-all duration-200",
+                    "relative inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 py-1.5 text-[12px] font-medium tracking-tight transition-all duration-200 lg:min-h-0",
                     active
                       ? "border-lin/40 bg-lin/12 text-lin-bright"
                       : "border-line bg-white/[0.02] text-ink-3 hover:border-line-strong hover:text-ink-2"
@@ -166,7 +170,7 @@ export default function CustomersPage() {
       {/* Customer grid */}
       <Stagger
         key={filter}
-        className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
       >
         {list.map((c) => {
           const meta = healthMeta[c.health];

@@ -6,7 +6,8 @@ import { Layers, Swords, Target, AlertTriangle, Ban, Gauge } from "lucide-react"
 
 import { PageHeader, SectionLabel } from "@/components/shared/page-header";
 import { Stagger, StaggerItem } from "@/components/shared/reveal";
-import { cn, inr } from "@/lib/utils";
+import { CountUp } from "@/components/ui/count-up";
+import { cn } from "@/lib/utils";
 import { deals, recColors, type Recommendation } from "@/lib/data/deals";
 import { DealCard, FeaturedDealCard } from "./deal-card";
 
@@ -45,28 +46,35 @@ export default function DealsPage() {
       icon: Layers,
       tone: "lin" as const,
       label: "Open Pipeline",
-      value: inr(stats.totalValue),
+      value: (
+        <CountUp
+          value={stats.totalValue / 10000000}
+          decimals={2}
+          prefix="₹"
+          suffix=" Cr"
+        />
+      ),
       sub: `${deals.length} active opportunities`,
     },
     {
       icon: Swords,
       tone: "emerald" as const,
       label: "Fight This Deal",
-      value: String(stats.fight),
+      value: <CountUp value={stats.fight} />,
       sub: "Maximum-investment deals",
     },
     {
       icon: Ban,
       tone: "rose" as const,
       label: "Walk Away",
-      value: String(stats.walk),
+      value: <CountUp value={stats.walk} />,
       sub: "LIN advises declining",
     },
     {
       icon: Gauge,
       tone: "amber" as const,
       label: "Weighted Deal IQ",
-      value: String(stats.weightedScore),
+      value: <CountUp value={stats.weightedScore} />,
       sub: "Value-weighted quality",
     },
   ];
@@ -98,7 +106,7 @@ export default function DealsPage() {
       />
 
       {/* ── Summary strip ─────────────────────────────────────────── */}
-      <Stagger className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map((t) => (
           <StaggerItem key={t.label}>
             <motion.div
@@ -130,10 +138,10 @@ export default function DealsPage() {
       </Stagger>
 
       {/* ── Filter + featured ─────────────────────────────────────── */}
-      <div className="mt-9">
+      <div className="mt-7 lg:mt-9">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <SectionLabel icon={<Target size={14} />}>Decision Board</SectionLabel>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="-mx-1 flex flex-wrap items-center gap-1.5 px-1">
             {FILTERS.map((f) => {
               const active = filter === f.key;
               return (
@@ -141,7 +149,7 @@ export default function DealsPage() {
                   key={f.key}
                   onClick={() => setFilter(f.key)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium tracking-tight transition-colors",
+                    "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium tracking-tight transition-colors lg:min-h-0",
                     active
                       ? "border-line-strong bg-white/[0.06] text-ink"
                       : "border-line bg-transparent text-ink-3 hover:border-line-strong hover:text-ink-2"
@@ -177,7 +185,7 @@ export default function DealsPage() {
         {gridDeals.length > 0 ? (
           <Stagger
             key={filter}
-            className="grid grid-cols-1 gap-5 xl:grid-cols-2"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-5 xl:grid-cols-2"
           >
             {gridDeals.map((d) => (
               <StaggerItem key={d.id} className="h-full">

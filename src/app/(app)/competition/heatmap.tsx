@@ -40,7 +40,7 @@ export function Heatmap() {
 
   return (
     <div className="overflow-x-auto no-scrollbar">
-      <div className="min-w-[640px]">
+      <div className="min-w-[560px] lg:min-w-[640px]">
         {/* Column headers */}
         <div
           className="grid items-end gap-1.5 pb-2"
@@ -97,7 +97,7 @@ export function Heatmap() {
         </div>
 
         {/* Legend */}
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <span className="text-[11px] text-ink-4">Cell = Lauren win rate in segment</span>
           <div className="flex items-center gap-2.5">
             <span className="text-[11px] text-rose">Losing</span>

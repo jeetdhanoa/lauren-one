@@ -24,7 +24,7 @@ export default function Landing() {
         initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 flex items-center justify-between px-8 py-6"
+        className="relative z-10 flex items-center justify-between px-5 py-5 sm:px-8 sm:py-6"
       >
         <div className="flex items-center gap-2.5">
           <LinOrb size={24} />
@@ -70,7 +70,7 @@ export default function Landing() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-7 text-[64px] font-semibold leading-[0.98] tracking-[-0.04em] sm:text-[88px]"
+          className="mt-7 text-[48px] font-semibold leading-[0.98] tracking-[-0.04em] sm:text-[88px]"
         >
           <span className="text-gradient">Lauren</span>{" "}
           <span className="text-gradient-lin">ONE</span>
@@ -80,7 +80,7 @@ export default function Landing() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.46, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-5 max-w-xl text-[19px] font-light leading-relaxed text-ink-2"
+          className="mt-5 max-w-xl text-[16px] font-light leading-relaxed text-ink-2 sm:text-[19px]"
         >
           The AI Operating System for Lauren Group — the second brain where
           knowledge is shared, never lost, and compounds every single day.
@@ -130,7 +130,7 @@ export default function Landing() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1, delay: 1 }}
-        className="relative z-10 mx-auto flex max-w-3xl items-center justify-center gap-8 px-6 pb-10 text-center"
+        className="relative z-10 mx-auto flex max-w-3xl items-center justify-center gap-6 px-6 pb-10 text-center sm:gap-8"
       >
         {[
           ["1,284", "insights shared today"],

@@ -5,15 +5,26 @@ export const user = {
   region: "Mumbai · West",
 };
 
-export const priorities = [
+export const priorities: {
+  id: string;
+  title: string;
+  context: string;
+  impact: string;
+  due: string;
+  tone: "lin" | "rose" | "emerald" | "amber";
+  icon: string;
+  ask?: string;
+  href?: string;
+}[] = [
   {
     id: "p1",
     title: "Send HDFC branch expansion BOM with OEM funding letter",
     context: "₹8.6 Cr deal in negotiation · Cisco lobbying detected",
     impact: "High",
     due: "Due today",
-    tone: "lin" as const,
+    tone: "lin",
     icon: "FileText",
+    ask: "Prepare me for tomorrow's HDFC meeting",
   },
   {
     id: "p2",
@@ -21,8 +32,9 @@ export const priorities = [
     context: "₹3.8 Cr renewal at risk · champion changed role",
     impact: "Critical",
     due: "Due today",
-    tone: "rose" as const,
+    tone: "rose",
     icon: "TriangleAlert",
+    ask: "Summarize our relationship with ICICI",
   },
   {
     id: "p3",
@@ -30,8 +42,9 @@ export const priorities = [
     context: "₹14 Cr sole-source · group procurement waiting",
     impact: "High",
     due: "By 2:00 PM",
-    tone: "emerald" as const,
+    tone: "emerald",
     icon: "CircleCheck",
+    href: "/customers/reliance",
   },
 ];
 
@@ -43,6 +56,7 @@ export const meetings = [
     attendees: ["Rajesh Iyer", "Sneha Kulkarni"],
     type: "Strategic",
     prepReady: true,
+    ask: "Prepare me for tomorrow's HDFC meeting",
   },
   {
     id: "m2",
@@ -51,6 +65,7 @@ export const meetings = [
     attendees: ["Mukesh Verma", "Arjun Reddy"],
     type: "Deal",
     prepReady: true,
+    ask: "Prepare me for the Reliance CNAPP commercials meeting",
   },
   {
     id: "m3",
@@ -59,6 +74,7 @@ export const meetings = [
     attendees: ["Prakash Menon"],
     type: "Recovery",
     prepReady: false,
+    ask: "Summarize our relationship with ICICI",
   },
 ];
 

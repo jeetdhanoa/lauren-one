@@ -30,6 +30,8 @@ import { healthMeta } from "@/lib/data/customers";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { ScoreRing } from "@/components/ui/score-ring";
+import { CountUp } from "@/components/ui/count-up";
+import { Spotlight } from "@/components/ui/spotlight";
 import { Sparkline } from "@/components/ui/sparkline";
 import { Progress } from "@/components/ui/progress";
 import { LinOrb } from "@/components/brand/logo";
@@ -145,7 +147,8 @@ export function CustomerDetail({ customer: c }: { customer: Customer }) {
 
       {/* ── Hero ─────────────────────────────────────────────── */}
       <Reveal y={18}>
-        <div className="card-surface relative overflow-hidden rounded-3xl p-6 sm:p-8">
+        <Spotlight className="rounded-3xl">
+        <div className="card-surface relative overflow-hidden rounded-3xl p-5 sm:p-8">
           <div
             className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full opacity-40 blur-3xl"
             style={{ backgroundColor: meta.color }}
@@ -153,18 +156,18 @@ export function CustomerDetail({ customer: c }: { customer: Customer }) {
           <div className="dot-grid pointer-events-none absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_65%)]" />
 
           <div className="relative flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-start gap-5">
+            <div className="flex items-start gap-4 lg:gap-5">
               <div
-                className="grid size-[72px] shrink-0 place-items-center rounded-2xl border border-white/12 bg-gradient-to-br from-white/[0.1] to-white/[0.02] text-[24px] font-semibold tracking-tight text-ink"
+                className="grid size-14 shrink-0 place-items-center rounded-2xl border border-white/12 bg-gradient-to-br from-white/[0.1] to-white/[0.02] text-[20px] font-semibold tracking-tight text-ink lg:size-[72px] lg:text-[24px]"
                 style={{
                   boxShadow: `inset 0 0 0 1px rgba(255,255,255,0.05), 0 0 40px -12px ${meta.color}`,
                 }}
               >
                 {c.logo}
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-ink">
+                  <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-ink lg:text-[28px]">
                     {c.name}
                   </h1>
                   <Badge tone={c.tier === "Strategic" ? "lin" : "neutral"}>
@@ -203,7 +206,7 @@ export function CustomerDetail({ customer: c }: { customer: Customer }) {
             </div>
 
             {/* Health display */}
-            <div className="flex shrink-0 items-center gap-5 rounded-2xl border border-line bg-white/[0.02] px-6 py-4">
+            <div className="flex shrink-0 items-center gap-4 rounded-2xl border border-line bg-white/[0.02] px-4 py-4 lg:gap-5 lg:px-6">
               <ScoreRing
                 value={c.healthScore}
                 size={104}
@@ -236,12 +239,13 @@ export function CustomerDetail({ customer: c }: { customer: Customer }) {
             </div>
           </div>
         </div>
+        </Spotlight>
       </Reveal>
 
       {/* ── Two-column layout ────────────────────────────────── */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
         {/* MAIN COLUMN */}
-        <div className="space-y-8 lg:col-span-2">
+        <div className="space-y-6 lg:col-span-2 lg:space-y-8">
           {/* AI summary */}
           <Reveal>
             <div className="overflow-hidden rounded-2xl border border-lin/20 bg-gradient-to-b from-lin/[0.07] to-transparent">
@@ -268,12 +272,12 @@ export function CustomerDetail({ customer: c }: { customer: Customer }) {
           </Reveal>
 
           {/* KPI row */}
-          <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Stagger className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
               { label: "Lifetime Value", value: inr(c.lifetimeValue) },
               { label: "ARR", value: inr(c.arr) },
               { label: "Open Pipeline", value: inr(c.openPipeline) },
-              { label: "NPS", value: String(c.nps), accent: true },
+              { label: "NPS", value: String(c.nps), count: c.nps, accent: true },
             ].map((k) => (
               <StaggerItem key={k.label}>
                 <div className="card-surface rounded-2xl p-4">
@@ -286,7 +290,7 @@ export function CustomerDetail({ customer: c }: { customer: Customer }) {
                       k.accent ? "text-lin-bright" : "text-ink"
                     )}
                   >
-                    {k.value}
+                    {k.count !== undefined ? <CountUp value={k.count} /> : k.value}
                   </p>
                 </div>
               </StaggerItem>
@@ -496,7 +500,7 @@ export function CustomerDetail({ customer: c }: { customer: Customer }) {
         </div>
 
         {/* RIGHT RAIL */}
-        <div className="space-y-8">
+        <div className="space-y-6 lg:space-y-8">
           {/* Relationship health breakdown */}
           <section>
             <SectionLabel icon={<ShieldCheck size={14} />}>

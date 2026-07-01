@@ -27,6 +27,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { ScoreRing } from "@/components/ui/score-ring";
+import { Spotlight } from "@/components/ui/spotlight";
 import { LinOrb } from "@/components/brand/logo";
 import { cn, inr } from "@/lib/utils";
 import { recColors, type Deal } from "@/lib/data/deals";
@@ -84,16 +85,16 @@ function RecBanner({ deal }: { deal: Deal }) {
         boxShadow: `0 0 24px -12px ${hex}99`,
       }}
     >
-      <div className="flex items-center gap-2.5">
+      <div className="flex min-w-0 items-center gap-2.5">
         <span
-          className="grid size-7 place-items-center rounded-lg"
+          className="grid size-7 shrink-0 place-items-center rounded-lg"
           style={{ background: `${hex}22`, color: hex }}
         >
           <Sparkles size={14} strokeWidth={2.2} />
         </span>
-        <div className="leading-tight">
+        <div className="min-w-0 leading-tight">
           <p
-            className="text-[14px] font-semibold tracking-tight"
+            className="truncate text-[14px] font-semibold tracking-tight"
             style={{ color: hex }}
           >
             {deal.recommendation}
@@ -103,7 +104,7 @@ function RecBanner({ deal }: { deal: Deal }) {
           </p>
         </div>
       </div>
-      <div className="text-right leading-tight">
+      <div className="shrink-0 text-right leading-tight">
         <p className="tnum text-[13px] font-semibold text-ink">{deal.confidence}%</p>
         <p className="text-[10px] uppercase tracking-[0.12em] text-ink-4">Confidence</p>
       </div>
@@ -179,7 +180,7 @@ function MetricRadar({ deal, accent }: { deal: Deal; accent: string }) {
   const data = radarData(deal.metrics);
   const gid = `radar-${deal.id}`;
   return (
-    <div className="h-[208px] w-full">
+    <div className="h-56 w-full lg:h-[208px]">
       <ResponsiveContainer width="100%" height="100%">
         <RadarChart data={data} outerRadius="72%">
           <defs>
@@ -307,26 +308,27 @@ function Monogram({ deal, size = 48 }: { deal: Deal; size?: number }) {
 export function FeaturedDealCard({ deal }: { deal: Deal }) {
   const accent = recColors[deal.recommendation].hex;
   return (
-    <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}>
-      <Card className="relative overflow-hidden p-0">
+    <Spotlight className="rounded-2xl">
+      <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}>
+        <Card className="relative overflow-hidden p-0">
         {/* ambient accent glow */}
         <div
           className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full opacity-50 blur-3xl"
           style={{ background: `radial-gradient(circle, ${accent}40, transparent 70%)` }}
         />
-        <div className="relative grid gap-0 lg:grid-cols-[1.4fr_1fr]">
+        <div className="relative grid grid-cols-1 gap-0 lg:grid-cols-[1.4fr_1fr]">
           {/* LEFT */}
-          <div className="border-line p-6 lg:border-r lg:p-7">
+          <div className="border-line p-5 lg:border-r lg:p-7">
             <div className="flex items-start justify-between gap-4">
-              <div className="flex items-start gap-3.5">
+              <div className="flex min-w-0 items-start gap-3.5">
                 <Monogram deal={deal} size={52} />
-                <div>
+                <div className="min-w-0">
                   <div className="mb-1.5 flex items-center gap-2">
                     <Badge tone="lin" dot>
                       Featured · Highest IQ
                     </Badge>
                   </div>
-                  <h3 className="text-[20px] font-semibold leading-tight tracking-tight text-ink">
+                  <h3 className="text-[18px] font-semibold leading-tight tracking-tight text-ink lg:text-[20px]">
                     {deal.name}
                   </h3>
                   <p className="mt-0.5 text-[13px] text-ink-3">{deal.customer}</p>
@@ -339,15 +341,15 @@ export function FeaturedDealCard({ deal }: { deal: Deal }) {
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-line bg-white/[0.02] px-4 py-3">
+              <div className="min-w-0 rounded-xl border border-line bg-white/[0.02] px-4 py-3">
                 <p className="text-[10.5px] uppercase tracking-[0.13em] text-ink-4">Deal Value</p>
-                <p className="tnum mt-1 text-[19px] font-semibold tracking-tight text-ink">
+                <p className="tnum mt-1 truncate text-[17px] font-semibold tracking-tight text-ink lg:text-[19px]">
                   {inr(deal.value)}
                 </p>
               </div>
-              <div className="rounded-xl border border-line bg-white/[0.02] px-4 py-3">
+              <div className="min-w-0 rounded-xl border border-line bg-white/[0.02] px-4 py-3">
                 <p className="text-[10.5px] uppercase tracking-[0.13em] text-ink-4">Margin</p>
-                <p className="tnum mt-1 flex items-center gap-1.5 text-[19px] font-semibold tracking-tight text-ink">
+                <p className="tnum mt-1 flex items-center gap-1.5 text-[17px] font-semibold tracking-tight text-ink lg:text-[19px]">
                   {deal.margin}%
                   <TrendingUp size={15} className="text-emerald" strokeWidth={2} />
                 </p>
@@ -363,7 +365,7 @@ export function FeaturedDealCard({ deal }: { deal: Deal }) {
           </div>
 
           {/* RIGHT */}
-          <div className="flex flex-col gap-5 p-6 lg:p-7">
+          <div className="flex flex-col gap-5 p-5 lg:p-7">
             <div className="flex items-center justify-center gap-6">
               <ScoreRing
                 value={deal.score}
@@ -379,8 +381,9 @@ export function FeaturedDealCard({ deal }: { deal: Deal }) {
             <SimilarDeals deal={deal} />
           </div>
         </div>
-      </Card>
-    </motion.div>
+        </Card>
+      </motion.div>
+    </Spotlight>
   );
 }
 
@@ -425,15 +428,15 @@ export function DealCard({ deal }: { deal: Deal }) {
         <div className="px-5 pt-4">
           <MetaRow deal={deal} />
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-lg border border-line bg-white/[0.02] px-3 py-2">
+            <div className="min-w-0 rounded-lg border border-line bg-white/[0.02] px-3 py-2">
               <p className="text-[10px] uppercase tracking-[0.12em] text-ink-4">Value</p>
-              <p className="tnum mt-0.5 text-[15px] font-semibold tracking-tight text-ink">
+              <p className="tnum mt-0.5 truncate text-[15px] font-semibold tracking-tight text-ink">
                 {inr(deal.value)}
               </p>
             </div>
-            <div className="rounded-lg border border-line bg-white/[0.02] px-3 py-2">
+            <div className="min-w-0 rounded-lg border border-line bg-white/[0.02] px-3 py-2">
               <p className="text-[10px] uppercase tracking-[0.12em] text-ink-4">Margin</p>
-              <p className="tnum mt-0.5 text-[15px] font-semibold tracking-tight text-ink">
+              <p className="tnum mt-0.5 truncate text-[15px] font-semibold tracking-tight text-ink">
                 {deal.margin}%
               </p>
             </div>

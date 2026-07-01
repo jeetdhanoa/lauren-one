@@ -1,18 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { suggestedPrompts, answerFor, type CannedResponse } from "@/lib/data/copilot";
+import { suggestedPrompts, answerFor, type CannedResponse, type FollowUp } from "@/lib/data/copilot";
 import { AnimatedBlock } from "./response-blocks";
 import { Icon } from "@/components/ui/icon";
 import { LinOrb } from "@/components/brand/logo";
 import { user } from "@/lib/data/home";
 import { cn } from "@/lib/utils";
-import { ArrowUp, Sparkles } from "lucide-react";
+import { ArrowUp, ArrowUpRight, CornerDownLeft, Sparkles } from "lucide-react";
 
 type Msg =
   | { id: number; role: "user"; text: string }
-  | { id: number; role: "lin"; phase: "thinking" | "answered"; summary: string; response: CannedResponse };
+  | {
+      id: number;
+      role: "lin";
+      phase: "thinking" | "answered";
+      summary: string;
+      response: CannedResponse;
+      followUps: FollowUp[];
+    };
 
 const thinkingStates = [
   "Searching 142 meetings & 38 deals…",
@@ -93,15 +101,29 @@ function RichSummary({ body }: { body: string }) {
   );
 }
 
-function LinAnswer({ msg }: { msg: Extract<Msg, { role: "lin" }> }) {
+function LinAnswer({
+  msg,
+  onFollow,
+}: {
+  msg: Extract<Msg, { role: "lin" }>;
+  onFollow: (fu: FollowUp) => void;
+}) {
   const answered = msg.phase === "answered";
   const typed = useTypewriter(msg.summary, answered);
   const [showBlocks, setShowBlocks] = useState(false);
+  const [showFollow, setShowFollow] = useState(false);
   useEffect(() => {
     if (!answered) return;
-    const t = setTimeout(() => setShowBlocks(true), Math.min(msg.summary.length * 12, 1100));
-    return () => clearTimeout(t);
-  }, [answered, msg.summary]);
+    const t1 = setTimeout(() => setShowBlocks(true), Math.min(msg.summary.length * 12, 1100));
+    const t2 = setTimeout(
+      () => setShowFollow(true),
+      Math.min(msg.summary.length * 12, 1100) + msg.response.blocks.length * 120 + 300
+    );
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [answered, msg.summary, msg.response.blocks.length]);
 
   if (!answered) {
     return (
@@ -122,11 +144,39 @@ function LinAnswer({ msg }: { msg: Extract<Msg, { role: "lin" }> }) {
         </div>
       </div>
       {showBlocks && (
-        <div className="space-y-3 pl-[38px]">
+        <div className="space-y-3 pl-0 sm:pl-[38px]">
           {msg.response.blocks.map((b, i) => (
             <AnimatedBlock key={i} block={b} index={i} />
           ))}
         </div>
+      )}
+      {showFollow && msg.followUps.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="pl-0 sm:pl-[38px]"
+        >
+          <p className="mb-2 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-ink-4">
+            <Sparkles size={11} className="text-lin-bright" /> Continue
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {msg.followUps.map((fu) => (
+              <button
+                key={fu.label}
+                onClick={() => onFollow(fu)}
+                className="group inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-[12.5px] text-ink-2 transition-colors hover:border-lin/40 hover:bg-lin/[0.08] hover:text-ink"
+              >
+                {fu.href ? (
+                  <ArrowUpRight size={13} className="text-lin-bright" />
+                ) : (
+                  <CornerDownLeft size={13} className="text-lin-bright" />
+                )}
+                {fu.label}
+              </button>
+            ))}
+          </div>
+        </motion.div>
       )}
     </div>
   );
@@ -137,26 +187,52 @@ export default function CopilotPage() {
   const [input, setInput] = useState("");
   const idRef = useRef(0);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const started = messages.length > 0;
 
-  function send(query: string) {
+  const send = useCallback((query: string) => {
     const q = query.trim();
     if (!q) return;
     setInput("");
-    const { summary, response } = answerFor(q);
+    const { summary, response, followUps } = answerFor(q);
     const userId = ++idRef.current;
     const linId = ++idRef.current;
     setMessages((m) => [
       ...m,
       { id: userId, role: "user", text: q },
-      { id: linId, role: "lin", phase: "thinking", summary, response },
+      { id: linId, role: "lin", phase: "thinking", summary, response, followUps },
     ]);
     setTimeout(() => {
       setMessages((m) =>
         m.map((msg) => (msg.id === linId && msg.role === "lin" ? { ...msg, phase: "answered" } : msg))
       );
     }, 1700);
-  }
+  }, []);
+
+  const onFollow = useCallback(
+    (fu: FollowUp) => {
+      if (fu.href) router.push(fu.href);
+      else send(fu.ask ?? fu.label);
+    },
+    [router, send]
+  );
+
+  // Connected workflows: a deep-link (?q=) or a `lin:ask` event from anywhere
+  // (command palette, meeting prep, home) starts a live conversation here.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    if (q) {
+      send(q);
+      window.history.replaceState({}, "", "/copilot");
+    }
+    const onAsk = (e: Event) => {
+      const detail = (e as CustomEvent<{ query: string }>).detail;
+      if (detail?.query) send(detail.query);
+    };
+    window.addEventListener("lin:ask", onAsk);
+    return () => window.removeEventListener("lin:ask", onAsk);
+  }, [send]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -187,7 +263,7 @@ export default function CopilotPage() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15, duration: 0.6 }}
-              className="text-center text-[30px] font-semibold tracking-[-0.02em] text-ink"
+              className="text-center text-[25px] font-semibold tracking-[-0.02em] text-ink sm:text-[30px]"
             >
               Good morning, {user.name}.
             </motion.h1>
@@ -252,7 +328,7 @@ export default function CopilotPage() {
                       </div>
                     </motion.div>
                   ) : (
-                    <LinAnswer key={m.id} msg={m} />
+                    <LinAnswer key={m.id} msg={m} onFollow={onFollow} />
                   )
                 )}
               </div>

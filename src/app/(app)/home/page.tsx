@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   user,
@@ -18,9 +19,12 @@ import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
+import { CountUp } from "@/components/ui/count-up";
+import { Spotlight } from "@/components/ui/spotlight";
 import { LinOrb } from "@/components/brand/logo";
 import { Reveal, Stagger, StaggerItem } from "@/components/shared/reveal";
 import { SectionLabel } from "@/components/shared/page-header";
+import { useToast } from "@/components/shell/toast";
 import { inr, cn } from "@/lib/utils";
 import {
   ArrowUpRight,
@@ -33,6 +37,8 @@ import {
   ChevronRight,
   Play,
 } from "lucide-react";
+
+const askHref = (q: string) => `/copilot?q=${encodeURIComponent(q)}`;
 
 const toneText = {
   lin: "text-lin-bright",
@@ -50,30 +56,37 @@ const toneBg = {
 
 function Tile({
   label,
-  value,
+  count,
   sub,
 }: {
   label: string;
-  value: string;
+  count: number;
   sub?: string;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-white/[0.02] px-4 py-3">
+    <div className="rounded-xl border border-line bg-white/[0.02] px-4 py-3 transition-colors hover:border-line-strong">
       <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-3">{label}</p>
-      <p className="tnum mt-1 text-[19px] font-semibold tracking-tight text-ink">{value}</p>
+      <CountUp
+        value={count}
+        className="tnum mt-1 block text-[19px] font-semibold tracking-tight text-ink"
+      />
       {sub && <p className="text-[11px] text-ink-3">{sub}</p>}
     </div>
   );
 }
 
 export default function HomePage() {
+  const router = useRouter();
+  const { toast } = useToast();
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 lg:space-y-8">
       {/* Greeting */}
       <Reveal>
-        <div className="relative overflow-hidden rounded-2xl card-surface px-7 py-6">
+        <Spotlight className="overflow-hidden rounded-2xl card-surface">
+        <div className="relative px-5 py-5 lg:px-7 lg:py-6">
           <div className="absolute -right-10 -top-16 size-64 rounded-full bg-lin/10 blur-3xl" />
-          <div className="relative flex flex-wrap items-center justify-between gap-6">
+          <div className="relative flex flex-wrap items-center justify-between gap-5 lg:gap-6">
             <div>
               <p className="text-[12px] font-medium text-ink-3">
                 {new Date("2026-07-01").toLocaleDateString("en-IN", {
@@ -83,28 +96,33 @@ export default function HomePage() {
                 })}{" "}
                 · {user.region}
               </p>
-              <h1 className="mt-1 text-[30px] font-semibold tracking-[-0.02em] text-ink">
+              <h1 className="mt-1 text-[25px] font-semibold tracking-[-0.02em] text-ink sm:text-[30px]">
                 Good morning, <span className="text-gradient-lin">{user.name}</span>
               </h1>
-              <p className="mt-2 flex items-center gap-2 text-[13.5px] text-ink-2">
-                <LinOrb size={16} />
-                LIN has prepared your day — <span className="text-ink">3 priorities</span>, 1
-                account needs you, and ₹3.6 Cr of new cross-sell surfaced overnight.
+              <p className="mt-2 flex items-start gap-2 text-[13px] text-ink-2 sm:items-center sm:text-[13.5px]">
+                <span className="mt-0.5 shrink-0 sm:mt-0">
+                  <LinOrb size={16} />
+                </span>
+                <span>
+                  LIN has prepared your day — <span className="text-ink">3 priorities</span>, 1
+                  account needs you, and ₹3.6 Cr of new cross-sell surfaced overnight.
+                </span>
               </p>
             </div>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              <Tile label="Insights today" value={pulse.knowledgeContributions.toLocaleString("en-IN")} />
-              <Tile label="Contributors" value={`${pulse.contributorsToday}`} sub="across Lauren" />
-              <Tile label="Answered" value={`${pulse.questionsAnswered}`} sub="by LIN" />
-              <Tile label="Hours saved" value={`${pulse.hoursReclaimed}`} sub="this week" />
+              <Tile label="Insights today" count={pulse.knowledgeContributions} />
+              <Tile label="Contributors" count={pulse.contributorsToday} sub="across Lauren" />
+              <Tile label="Answered" count={pulse.questionsAnswered} sub="by LIN" />
+              <Tile label="Hours saved" count={pulse.hoursReclaimed} sub="this week" />
             </div>
           </div>
         </div>
+        </Spotlight>
       </Reveal>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
         {/* LEFT COLUMN */}
-        <div className="space-y-7 lg:col-span-8">
+        <div className="space-y-6 lg:col-span-8 lg:space-y-7">
           {/* Priorities */}
           <section>
             <SectionLabel icon={<Sparkles size={14} />} action={<span className="text-[11px] text-ink-3">Ranked by LIN</span>}>
@@ -113,9 +131,11 @@ export default function HomePage() {
             <Stagger className="space-y-2.5">
               {priorities.map((p) => (
                 <StaggerItem key={p.id}>
-                  <motion.div
+                  <motion.button
                     whileHover={{ y: -2 }}
-                    className="card-surface card-hover group flex items-center gap-4 rounded-2xl p-4"
+                    whileTap={{ scale: 0.995 }}
+                    onClick={() => router.push(p.href ?? askHref(p.ask ?? p.title))}
+                    className="card-surface card-hover group flex w-full items-center gap-3 rounded-2xl p-3.5 text-left sm:gap-4 sm:p-4"
                   >
                     <div className={cn("grid size-11 shrink-0 place-items-center rounded-xl", toneBg[p.tone])}>
                       <Icon name={p.icon} size={18} strokeWidth={2} />
@@ -124,7 +144,12 @@ export default function HomePage() {
                       <div className="flex items-center gap-2">
                         <p className="truncate text-[14.5px] font-medium text-ink">{p.title}</p>
                       </div>
-                      <p className="mt-0.5 truncate text-[12.5px] text-ink-3">{p.context}</p>
+                      <p className="mt-0.5 truncate text-[12.5px] text-ink-3">
+                        {p.context}
+                        <span className="ml-1.5 whitespace-nowrap text-lin-bright opacity-0 transition-opacity group-hover:opacity-100">
+                          · {p.href ? "Open account" : "Ask LIN"}
+                        </span>
+                      </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1.5">
                       <Badge tone={p.impact === "Critical" ? "rose" : p.tone === "emerald" ? "emerald" : "lin"}>
@@ -134,8 +159,8 @@ export default function HomePage() {
                         <Clock size={11} /> {p.due}
                       </span>
                     </div>
-                    <ChevronRight size={16} className="shrink-0 text-ink-4 transition-transform group-hover:translate-x-0.5 group-hover:text-ink-2" />
-                  </motion.div>
+                    <ChevronRight size={16} className="hidden shrink-0 text-ink-4 transition-transform group-hover:translate-x-0.5 group-hover:text-ink-2 sm:block" />
+                  </motion.button>
                 </StaggerItem>
               ))}
             </Stagger>
@@ -218,7 +243,16 @@ export default function HomePage() {
                           <div className="h-1 w-24 overflow-hidden rounded-full bg-white/[0.06]">
                             <div className="h-full rounded-full bg-gradient-to-r from-lin to-cyan" style={{ width: `${r.confidence}%` }} />
                           </div>
-                          <button className="ml-auto flex items-center gap-1 text-[12px] font-medium text-lin-bright opacity-0 transition-opacity group-hover:opacity-100">
+                          <button
+                            onClick={() =>
+                              toast({
+                                title: "LIN is on it",
+                                description: `Drafting the play: “${r.title}”. You'll get a review-ready draft shortly.`,
+                                tone: "lin",
+                              })
+                            }
+                            className="ml-auto flex items-center gap-1 rounded-md px-1 py-0.5 text-[12px] font-medium text-lin-bright transition-opacity hover:bg-lin/10 sm:opacity-0 sm:group-hover:opacity-100"
+                          >
                             Act on this <ArrowUpRight size={13} />
                           </button>
                         </div>
@@ -232,7 +266,7 @@ export default function HomePage() {
         </div>
 
         {/* RIGHT RAIL */}
-        <div className="space-y-7 lg:col-span-4">
+        <div className="space-y-6 lg:col-span-4 lg:space-y-7">
           {/* Meetings */}
           <section>
             <SectionLabel icon={<Clock size={14} />}>Upcoming Meetings</SectionLabel>
@@ -261,15 +295,19 @@ export default function HomePage() {
                         {m.type}
                       </Badge>
                     </div>
-                    {m.prepReady ? (
-                      <p className="mt-2 flex items-center gap-1 text-[11px] text-emerald">
-                        <Sparkles size={11} /> LIN prep ready
-                      </p>
-                    ) : (
-                      <Link href="/copilot" className="mt-2 flex items-center gap-1 text-[11px] text-lin-bright hover:underline">
-                        <Sparkles size={11} /> Generate prep
-                      </Link>
-                    )}
+                    <Link
+                      href={askHref(m.ask)}
+                      className={cn(
+                        "mt-2 inline-flex items-center gap-1 text-[11px] transition-colors",
+                        m.prepReady
+                          ? "text-emerald hover:text-emerald/80"
+                          : "text-lin-bright hover:text-lin"
+                      )}
+                    >
+                      <Sparkles size={11} />
+                      {m.prepReady ? "Open LIN prep" : "Generate prep"}
+                      <ArrowUpRight size={11} className="opacity-60" />
+                    </Link>
                   </div>
                 </div>
               ))}
@@ -337,7 +375,10 @@ export default function HomePage() {
             <Stagger className="space-y-2.5">
               {competitorAlerts.map((a) => (
                 <StaggerItem key={a.id}>
-                  <div className="card-surface rounded-2xl border-l-2 border-l-rose/60 p-4">
+                  <Link
+                    href="/competition"
+                    className="card-surface card-hover group block rounded-2xl border-l-2 border-l-rose/60 p-4"
+                  >
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
                         <span className="grid size-5 place-items-center rounded bg-white/[0.06] text-[9px] font-bold text-ink-2">
@@ -349,7 +390,10 @@ export default function HomePage() {
                     </div>
                     <p className="mt-2 text-[12.5px] font-medium leading-snug text-ink-2">{a.headline}</p>
                     <p className="mt-1 text-[11.5px] text-ink-3">{a.detail}</p>
-                  </div>
+                    <span className="mt-2 flex items-center gap-1 text-[11px] font-medium text-lin-bright opacity-0 transition-opacity group-hover:opacity-100">
+                      View battlecard <ArrowUpRight size={11} />
+                    </span>
+                  </Link>
                 </StaggerItem>
               ))}
             </Stagger>
@@ -359,9 +403,9 @@ export default function HomePage() {
 
       {/* Learning suggestion — full width */}
       <Reveal>
-        <div className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-lin/[0.08] via-surface to-surface p-6">
+        <div className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-lin/[0.08] via-surface to-surface p-5 lg:p-6">
           <div className="absolute -right-8 -top-10 size-48 rounded-full bg-cyan/10 blur-3xl" />
-          <div className="relative flex flex-wrap items-center gap-5">
+          <div className="relative flex flex-wrap items-center gap-4 lg:gap-5">
             <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-lin/15 ring-1 ring-lin/25">
               <GraduationCap size={24} className="text-lin-bright" />
             </div>
@@ -376,7 +420,17 @@ export default function HomePage() {
                 <span className="text-ink-2">{learning.contributedBy}</span>
               </p>
             </div>
-            <button className="flex shrink-0 items-center gap-2 rounded-xl bg-white/[0.06] px-5 py-3 text-[13px] font-medium text-ink ring-1 ring-white/10 transition-colors hover:bg-white/[0.1]">
+            <button
+              onClick={() =>
+                toast({
+                  title: `Starting: ${learning.title}`,
+                  description: `${learning.subtitle}. LIN will resume it whenever you have five minutes.`,
+                  tone: "emerald",
+                  icon: "GraduationCap",
+                })
+              }
+              className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-white/[0.06] px-5 text-[13px] font-medium text-ink ring-1 ring-white/10 transition-all hover:bg-white/[0.1] active:scale-[0.98]"
+            >
               <Play size={14} className="fill-current" /> Start · 5 min
             </button>
           </div>

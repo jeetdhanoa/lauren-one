@@ -35,6 +35,12 @@ export const suggestedPrompts: SuggestedPrompt[] = [
   { text: "What competitors are winning in BFSI?", icon: "Swords", category: "Competition" },
 ];
 
+export interface FollowUp {
+  label: string;
+  ask?: string; // if set, re-queries LIN
+  href?: string; // if set, navigates (connected workflow)
+}
+
 const KEYED: { match: string[]; answer: CannedResponse; summary: string }[] = [
   {
     match: ["hdfc", "meeting", "prepare", "tomorrow"],
@@ -291,22 +297,74 @@ const FALLBACK: CannedResponse = {
   ],
 };
 
-export function answerFor(query: string): { summary: string; response: CannedResponse } {
+// Contextual next steps, parallel to KEYED order. These turn a one-shot answer
+// into a workflow: draft the email, open the record, chase the next signal.
+const FOLLOWUPS: FollowUp[][] = [
+  [
+    { label: "Draft the follow-up email to Rajesh", ask: "Draft a follow-up email to Rajesh Iyer after the HDFC QBR" },
+    { label: "Open HDFC Customer 360", href: "/customers/hdfc" },
+    { label: "Show the Cisco battlecard", ask: "What competitors are winning in BFSI?" },
+  ],
+  [
+    { label: "Open ICICI Customer 360", href: "/customers/icici" },
+    { label: "Draft a re-engagement note to the CISO", ask: "Draft a re-engagement note to Prakash Menon at ICICI" },
+    { label: "Show customers likely to churn", ask: "Show customers likely to churn" },
+  ],
+  [
+    { label: "Which deals should we avoid?", ask: "Which deals should we avoid?" },
+    { label: "Open Deal IQ", href: "/deals" },
+    { label: "Show customers likely to churn", ask: "Show customers likely to churn" },
+  ],
+  [
+    { label: "Open Deal IQ", href: "/deals" },
+    { label: "Recommend cross-sell opportunities", ask: "Recommend cross-sell opportunities" },
+  ],
+  [
+    { label: "Open ICICI Customer 360", href: "/customers/icici" },
+    { label: "Summarize our relationship with ICICI", ask: "Summarize our relationship with ICICI" },
+    { label: "Recommend cross-sell opportunities", ask: "Recommend cross-sell opportunities" },
+  ],
+  [
+    { label: "Open Deal IQ", href: "/deals" },
+    { label: "Prepare me for tomorrow's HDFC meeting", ask: "Prepare me for tomorrow's HDFC meeting" },
+  ],
+  [
+    { label: "Open Competition Hub", href: "/competition" },
+    { label: "Which deals should we avoid?", ask: "Which deals should we avoid?" },
+    { label: "Prepare me for tomorrow's HDFC meeting", ask: "Prepare me for tomorrow's HDFC meeting" },
+  ],
+];
+
+const FALLBACK_FOLLOWUPS: FollowUp[] = [
+  { label: "Prepare me for tomorrow's HDFC meeting", ask: "Prepare me for tomorrow's HDFC meeting" },
+  { label: "Show customers likely to churn", ask: "Show customers likely to churn" },
+  { label: "Recommend cross-sell opportunities", ask: "Recommend cross-sell opportunities" },
+];
+
+export function answerFor(query: string): {
+  summary: string;
+  response: CannedResponse;
+  followUps: FollowUp[];
+} {
   const q = query.toLowerCase();
-  let best: (typeof KEYED)[number] | null = null;
+  let bestIndex = -1;
   let bestScore = 0;
-  for (const k of KEYED) {
+  KEYED.forEach((k, i) => {
     const score = k.match.reduce((s, m) => (q.includes(m) ? s + 1 : s), 0);
     if (score > bestScore) {
       bestScore = score;
-      best = k;
+      bestIndex = i;
     }
+  });
+  if (bestIndex >= 0 && bestScore > 0) {
+    const best = KEYED[bestIndex];
+    return { summary: best.summary, response: best.answer, followUps: FOLLOWUPS[bestIndex] ?? FALLBACK_FOLLOWUPS };
   }
-  if (best && bestScore > 0) return { summary: best.summary, response: best.answer };
   return {
     summary:
       "Here's a synthesis from across Lauren's collective knowledge — surfaced from every meeting, deal, and signal in the network.",
     response: FALLBACK,
+    followUps: FALLBACK_FOLLOWUPS,
   };
 }
 

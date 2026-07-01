@@ -10,19 +10,40 @@ import { Avatar } from "@/components/ui/avatar";
 import { user, pulse } from "@/lib/data/home";
 import { cn } from "@/lib/utils";
 
-export function Sidebar() {
+export function Sidebar({
+  open = false,
+  onClose,
+}: {
+  open?: boolean;
+  onClose?: () => void;
+}) {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 flex w-[252px] flex-col border-r border-line bg-surface/60 backdrop-blur-xl">
+    <aside
+      className={cn(
+        "fixed inset-y-0 left-0 z-50 flex w-[252px] flex-col border-r border-line bg-surface/95 backdrop-blur-xl transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
+        "lg:z-40 lg:translate-x-0 lg:bg-surface/60",
+        open ? "translate-x-0 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]" : "-translate-x-full"
+      )}
+    >
       {/* Brand */}
-      <div className="px-5 pb-5 pt-6">
-        <Link href="/home" className="block">
-          <Wordmark />
-        </Link>
-        <p className="mt-2.5 pl-[2px] text-[10.5px] font-medium uppercase tracking-[0.16em] text-ink-3">
-          Powered by LIN
-        </p>
+      <div className="flex items-start justify-between px-5 pb-5 pt-6">
+        <div>
+          <Link href="/home" className="block">
+            <Wordmark />
+          </Link>
+          <p className="mt-2.5 pl-[2px] text-[10.5px] font-medium uppercase tracking-[0.16em] text-ink-3">
+            Powered by LIN
+          </p>
+        </div>
+        <button
+          onClick={onClose}
+          aria-label="Close menu"
+          className="grid size-9 place-items-center rounded-lg text-ink-3 transition-colors hover:bg-white/[0.06] hover:text-ink-2 lg:hidden"
+        >
+          <Icon name="X" size={18} />
+        </button>
       </div>
 
       <div className="mx-5 divider" />
@@ -35,8 +56,9 @@ export function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={onClose}
               className={cn(
-                "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-colors",
+                "group relative flex items-center gap-3 rounded-xl px-3 py-3 text-[13.5px] font-medium transition-colors lg:py-2.5",
                 active ? "text-ink" : "text-ink-3 hover:text-ink-2"
               )}
             >
